@@ -20,18 +20,35 @@ import shutil
 WORD = "benchwarmer"
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "output")
-    os.makedirs(out_dir, exist_ok=True)
+def clean_output_dir(out_dir):
+    """Remove every entry inside out_dir, never out_dir itself.
 
-    # Clean only the contents of the output folder, never the folder
-    # itself: the grader mounts it, and removing it fails with EPERM.
+    The grader mounts the output folder, so deleting the folder would
+    fail with EPERM; only its contents are cleared.
+    """
     for name in os.listdir(out_dir):
         path = os.path.join(out_dir, name)
         if os.path.isdir(path) and not os.path.islink(path):
             shutil.rmtree(path)
         else:
             os.unlink(path)
+
+
+def validate_word(word):
+    """Fail loudly unless word is a single word of 1-24 characters."""
+    assert isinstance(word, str), "WORD must be a string"
+    assert 1 <= len(word) <= 24, "WORD must be 1-24 characters"
+    assert word == word.strip() and " " not in word and "\t" not in word, (
+        "WORD must be exactly one word, no whitespace"
+    )
+
+
+def main():
+    validate_word(WORD)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "output")
+    os.makedirs(out_dir, exist_ok=True)
+
+    clean_output_dir(out_dir)
 
     entry_path = os.path.join(out_dir, "entry.txt")
     with open(entry_path, "w", encoding="utf-8", newline="") as f:
